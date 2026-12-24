@@ -15,11 +15,8 @@ const Main = () => {
     input,
   } = useContext(Context);
 
-  // Function to handle sending query
-  const handleKeyPress = (e) => {
-    if (e.key === "Enter") {
-      onSent(); // Call the function to send the query
-    }
+  const submitPrompt = () => {
+    if (!loading && input.trim()) onSent();
   };
 
   return (
@@ -81,7 +78,11 @@ const Main = () => {
           <div className="search-box">
             <input
               onChange={(e) => setInput(e.target.value)}
-              onKeyPress={handleKeyPress} // Add onKeyDown event handler
+              onKeyDown={(event) => {
+                if (event.key === "Enter" && !event.nativeEvent.isComposing && !event.repeat) {
+                  submitPrompt();
+                }
+              }}
               value={input}
               type="text"
               placeholder="Enter a prompt here"
@@ -94,8 +95,15 @@ const Main = () => {
                 <img src={assets.mic_icon} alt="" />
               </Tooltip>
 
-              {input ? (
-                <img onClick={() => onSent} src={assets.send_icon} alt="" />
+              {input.trim() && !loading ? (
+                <button
+                  type="button"
+                  aria-label="Send prompt"
+                  onClick={submitPrompt}
+                  style={{ background: "none", border: 0, padding: 0, cursor: "pointer" }}
+                >
+                  <img src={assets.send_icon} alt="" />
+                </button>
               ) : null}
             </div>
           </div>
